@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ritual Word Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body {
+  background:#0e1a14;
+  color:#e6f4ea;
+  font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  margin:0;
+  padding:20px;
+  overflow-y:auto;
+  position:relative;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  top:20px;
+  right:20px;
+  width:150px;
+  height:150px;
+  background-image:url('logo.png');
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center;
+  opacity:0.3;
+  z-index:0;
+  pointer-events:none;
+}
+
+body::after {
+  content:'';
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  width:150px;
+  height:150px;
+  background-image:url('logo.png');
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center;
+  opacity:0.3;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* Landing Page Styles */
+.landing-page {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg, #0e1a14 0%, #1a2e24 50%, #0e1a14 100%);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+  animation:fadeIn 0.8s ease-in;
+  position:relative;
+}
+
+
+.landing-page.hidden {
+  animation:fadeOut 0.8s ease-out forwards;
+  pointer-events:none;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity:0;
+  }
+  to {
+    opacity:1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity:1;
+  }
+  to {
+    opacity:0;
+    transform:scale(1.1);
+  }
+}
+
+
+.welcome-title {
+  font-size:4em;
+  font-weight:bold;
+  margin-bottom:40px;
+  margin-top:0;
+  color:#e6f4ea;
+  text-align:center;
+  background:linear-gradient(135deg, #e6f4ea 0%, #1f7a4f 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:glow 2s ease-in-out infinite alternate;
+  text-shadow:0 0 30px rgba(31, 122, 79, 0.5);
+  position:relative;
+  z-index:2;
+}
+
+@keyframes glow {
+  from {
+    filter:brightness(1);
+  }
+  to {
+    filter:brightness(1.2);
+  }
+}
+
+.welcome-message {
+  font-size:1.5em;
+  line-height:1.6;
+  margin-bottom:30px;
+  color:#e6f4ea;
+  animation:fadeInText 1.5s ease-out 0.8s both;
+}
+
+@keyframes fadeInText {
+  from {
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.start-button {
+  padding:15px 40px;
+  font-size:1.2em;
+  background:linear-gradient(135deg, #1f7a4f 0%, #2a9d6a 100%);
+  color:#e6f4ea;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:all 0.3s ease;
+  box-shadow:0 5px 20px rgba(31, 122, 79, 0.4);
+  animation:bounceIn 1s ease-out 1.5s both;
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity:0;
+    transform:scale(0.3) translateY(20px);
+  }
+  50% {
+    opacity:1;
+    transform:scale(1.05);
+  }
+  70% {
+    transform:scale(0.9);
+  }
+  100% {
+    opacity:1;
+    transform:scale(1) translateY(0);
+  }
+}
+
+.start-button:hover {
+  transform:scale(1.1);
+  box-shadow:0 8px 30px rgba(31, 122, 79, 0.6);
+  background:linear-gradient(135deg, #2a9d6a 0%, #1f7a4f 100%);
+}
+
+.start-button:active {
+  transform:scale(0.95);
+}
+
+.name-input {
+  padding:12px 20px;
+  font-size:1.1em;
+  background:rgba(31, 59, 47, 0.6);
+  color:#e6f4ea;
+  border:2px solid rgba(31, 122, 79, 0.4);
+  border-radius:25px;
+  outline:none;
+  width:100%;
+  max-width:300px;
+  margin-bottom:20px;
+  text-align:center;
+  transition:all 0.3s ease;
+  animation:fadeInText 1.5s ease-out 1s both;
+}
+
+.name-input:focus {
+  border-color:#1f7a4f;
+  box-shadow:0 0 15px rgba(31, 122, 79, 0.5);
+  background:rgba(31, 59, 47, 0.8);
+}
+
+.name-input::placeholder {
+  color:rgba(230, 244, 234, 0.6);
+}
+
+/* Floating particles animation */
+.particle {
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:#1f7a4f;
+  border-radius:50%;
+  opacity:0.6;
+  animation:float 6s infinite ease-in-out;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform:translateY(0) translateX(0);
+    opacity:0;
+  }
+  10% {
+    opacity:0.6;
+  }
+  90% {
+    opacity:0.6;
+  }
+  50% {
+    transform:translateY(-100px) translateX(50px);
+    opacity:1;
+  }
+}
+
+/* Congratulations Page Styles */
+.congratulations-page {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg, #0e1a14 0%, #1a2e24 50%, #0e1a14 100%);
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:2000;
+  animation:fadeIn 0.8s ease-in;
+}
+
+.congratulations-page.show {
+  display:flex;
+}
+
+.congratulations-container {
+  text-align:center;
+  padding:40px;
+  background:rgba(19, 37, 29, 0.8);
+  border-radius:20px;
+  box-shadow:0 20px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter:blur(10px);
+  border:2px solid rgba(31, 122, 79, 0.3);
+  max-width:600px;
+  position:relative;
+  animation:slideUp 1s ease-out 0.3s both;
+  overflow:visible;
+}
+
+.congratulations-title {
+  font-size:3.5em;
+  font-weight:bold;
+  margin-bottom:20px;
+  background:linear-gradient(135deg, #e6f4ea 0%, #1f7a4f 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:glow 2s ease-in-out infinite alternate;
+  text-shadow:0 0 30px rgba(31, 122, 79, 0.5);
+  position:relative;
+  z-index:2;
+}
+
+.congratulations-message {
+  font-size:1.5em;
+  line-height:1.6;
+  margin-bottom:30px;
+  color:#e6f4ea;
+  animation:fadeInText 1.5s ease-out 0.8s both;
+  position:relative;
+  z-index:2;
+}
+
+.play-again-button {
+  padding:15px 40px;
+  font-size:1.2em;
+  background:linear-gradient(135deg, #1f7a4f 0%, #2a9d6a 100%);
+  color:#e6f4ea;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:all 0.3s ease;
+  box-shadow:0 5px 20px rgba(31, 122, 79, 0.4);
+  animation:bounceIn 1s ease-out 1.5s both;
+  position:relative;
+  z-index:2;
+}
+
+.play-again-button:hover {
+  transform:scale(1.1);
+  box-shadow:0 8px 30px rgba(31, 122, 79, 0.6);
+  background:linear-gradient(135deg, #2a9d6a 0%, #1f7a4f 100%);
+}
+
+.play-again-button:active {
+  transform:scale(0.95);
+}
+
+.game {
+  background:#13251d;
+  padding:20px;
+  border-radius:12px;
+  max-width:800px;
+  width:100%;
+  opacity:0;
+  animation:gameFadeIn 0.8s ease-out 0.5s forwards;
+  overflow-x:auto;
+  position:relative;
+  z-index:1;
+}
+
+@keyframes gameFadeIn {
+  from {
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform:scale(1);
+  }
+  50% {
+    transform:scale(1.2);
+  }
+}
+
+h1 {
+  text-align:center;
+}
+.grid {
+  display:grid;
+  gap:4px;
+  justify-content:center;
+  margin:20px 0;
+  touch-action:none;
+}
+.grid-container {
+  overflow-x:auto;
+  padding:10px 0;
+}
+.cell {
+  width:32px;
+  height:32px;
+  background:#1f3b2f;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  border-radius:4px;
+  font-weight:bold;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+  transition:background 0.2s ease;
+}
+.cell.selected {
+  background:#1f7a4f;
+  transform:scale(1.1);
+  box-shadow:0 0 10px rgba(31, 122, 79, 0.5);
+}
+.cell.selecting {
+  background:#2a9d6a;
+}
+.cell.found {
+  background:rgba(31, 122, 79, 0.4);
+  opacity:0.6;
+}
+.cell.found.selected {
+  background:rgba(31, 122, 79, 0.7);
+  opacity:0.9;
+}
+.words {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+.found {
+  text-decoration:line-through;
+  opacity:0.6;
+  color:#1f7a4f;
+}
+
+/* Responsive design for mobile */
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(var(--grid-size, 14), 28px);
+  }
+  .cell {
+    width:28px;
+    height:28px;
+    font-size:0.9em;
+  }
+  .game {
+    padding:15px;
+  }
+  .welcome-title {
+    font-size:2.5em;
+  }
+  .welcome-message {
+    font-size:1.2em;
+  }
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(var(--grid-size, 14), 24px);
+  }
+  .cell {
+    width:24px;
+    height:24px;
+    font-size:0.8em;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="landing-page" id="landingPage">
+  <h1 class="welcome-title">Welcome to Ritual Word Puzzle</h1>
+  <p class="welcome-message">Get ready to play with words and have fun!</p>
+  <input type="text" class="name-input" id="playerName" placeholder="Enter your name" maxlength="30" onkeypress="if(event.key==='Enter') startGame()">
+  <button class="start-button" onclick="startGame()">Start Playing</button>
+</div>
+
+<div class="game" id="game" style="display:none;">
+<h1>Ritual Word Puzzle</h1>
+
+<div class="grid-container">
+  <div class="grid" id="grid"></div>
+</div>
+
+<h3>Find these words</h3>
+<div class="words" id="words"></div>
+</div>
+
+<div class="congratulations-page" id="congratulationsPage">
+  <div class="congratulations-container">
+    <h1 class="congratulations-title">Congratulations!</h1>
+    <p class="congratulations-message" id="congratulationsMessage">You Won!<br>You found all the words!</p>
+    <button class="play-again-button" onclick="playAgain()">Play Again</button>
+  </div>
+</div>
+
+<script>
+// Landing page particles animation
+function createParticles() {
+  const landingPage = document.getElementById("landingPage");
+  for (let i = 0; i < 20; i++) {
+    const particle = document.createElement("div");
+    particle.className = "particle";
+    particle.style.left = Math.random() * 100 + "%";
+    particle.style.top = Math.random() * 100 + "%";
+    particle.style.animationDelay = Math.random() * 6 + "s";
+    particle.style.animationDuration = (Math.random() * 4 + 4) + "s";
+    landingPage.appendChild(particle);
+  }
+}
+
+// Start game function
+function startGame() {
+  const landingPage = document.getElementById("landingPage");
+  const game = document.getElementById("game");
+  const nameInput = document.getElementById("playerName");
+  
+  // Get and store player name (default to "Player" if empty)
+  playerName = nameInput.value.trim() || "Player";
+  
+  landingPage.classList.add("hidden");
+  
+  setTimeout(() => {
+    landingPage.style.display = "none";
+    game.style.display = "block";
+    initGame();
+  }, 800);
+}
+
+// Show congratulations page
+function showCongratulations() {
+  const congratulationsPage = document.getElementById("congratulationsPage");
+  const game = document.getElementById("game");
+  const congratulationsMessage = document.getElementById("congratulationsMessage");
+  
+  // Update message with player name
+  const displayName = playerName || "Player";
+  congratulationsMessage.innerHTML = `Congratulations ${displayName}!<br>You found all the words!`;
+  
+  // Hide game and show congratulations
+  game.style.display = "none";
+  congratulationsPage.classList.add("show");
+}
+
+
+// Play again function
+function playAgain() {
+  const congratulationsPage = document.getElementById("congratulationsPage");
+  const game = document.getElementById("game");
+  const landingPage = document.getElementById("landingPage");
+  
+  // Reset game state
+  foundWords.clear();
+  selected = [];
+  isSelecting = false;
+  
+  // Hide congratulations page
+  congratulationsPage.classList.remove("show");
+  
+  // Reset word list
+  words.forEach(word => {
+    const wordElement = document.getElementById(word);
+    if (wordElement) {
+      wordElement.classList.remove("found");
+    }
+  });
+  
+  // Regenerate grid and show game
+  setTimeout(() => {
+    congratulationsPage.style.display = "none";
+    game.style.display = "block";
+    initGame();
+  }, 300);
+}
+
+// Initialize particles when page loads
+window.addEventListener("load", () => {
+  createParticles();
+});
+
+// Game logic
+const words = [
+  "RITUAL",
+  "INFERNET",
+  "EVM",
+  "CONSENSUS",
+  "RESONANCE",
+  "COMPUTE",
+  "INFERENCE",
+  "DECENTRALIZED",
+  "MODELS",
+  "VERIFICATION"
+];
+
+const grid = document.getElementById("grid");
+const wordList = document.getElementById("words");
+
+let gridSize = 14;
+let gridData = [];
+let cells = [];
+let selected = [];
+let isSelecting = false;
+let foundWords = new Set();
+let playerName = "";
+
+// Store word positions for verification
+let wordPositions = {};
+
+// Generate word search grid
+function generateGrid() {
+  let allPlaced = false;
+  let attempts = 0;
+  
+  // Try multiple times to place all words
+  while (!allPlaced && attempts < 10) {
+    attempts++;
+    wordPositions = {};
+    
+    // Initialize grid with null values (empty)
+    gridData = Array(gridSize).fill(null).map(() => Array(gridSize).fill(null));
+    
+    // Place words in the grid FIRST - only forward directions (no backward)
+    const directions = [
+      [0, 1],   // horizontal right
+      [1, 0],   // vertical down
+      [1, 1],   // diagonal down-right
+      [1, -1],  // diagonal down-left
+      [-1, 1]   // diagonal up-right (forward diagonal)
+    ];
+    
+    // Sort words by length (longest first) for better placement
+    const sortedWords = [...words].sort((a, b) => b.length - a.length);
+    
+    let placedCount = 0;
+    
+    sortedWords.forEach(word => {
+      let placed = false;
+      let placementAttempts = 0;
+      const wordUpper = word.toUpperCase();
+      
+      // Try all directions systematically
+      const shuffledDirections = [...directions].sort(() => Math.random() - 0.5);
+      
+      while (!placed && placementAttempts < 2000) {
+        placementAttempts++;
+        const dir = shuffledDirections[placementAttempts % shuffledDirections.length];
+        
+        // Try different starting positions
+        const row = Math.floor(Math.random() * gridSize);
+        const col = Math.floor(Math.random() * gridSize);
+        
+        // Check if word fits
+        const endRow = row + dir[0] * (wordUpper.length - 1);
+        const endCol = col + dir[1] * (wordUpper.length - 1);
+        
+        if (endRow >= 0 && endRow < gridSize && endCol >= 0 && endCol < gridSize) {
+          // Check if position is available (cell is null OR matches the letter)
+          let canPlace = true;
+          for (let i = 0; i < wordUpper.length; i++) {
+            const r = row + dir[0] * i;
+            const c = col + dir[1] * i;
+            if (gridData[r][c] !== null && gridData[r][c] !== wordUpper[i]) {
+              canPlace = false;
+              break;
+            }
+          }
+          
+          if (canPlace) {
+            // Place the word
+            const positions = [];
+            for (let i = 0; i < wordUpper.length; i++) {
+              const r = row + dir[0] * i;
+              const c = col + dir[1] * i;
+              gridData[r][c] = wordUpper[i];
+              positions.push({row: r, col: c});
+            }
+            wordPositions[word] = positions;
+            placed = true;
+            placedCount++;
+          }
+        }
+      }
+    });
+    
+    // Check if all words were placed
+    allPlaced = (placedCount === words.length);
+    
+    if (!allPlaced) {
+      console.log(`Attempt ${attempts}: Only placed ${placedCount}/${words.length} words. Retrying...`);
+    }
+  }
+  
+  if (!allPlaced) {
+    console.error("Warning: Could not place all words. Some words may be missing!");
+    // List unplaced words
+    words.forEach(word => {
+      if (!wordPositions[word]) {
+        console.error(`Missing word: ${word}`);
+      }
+    });
+  } else {
+    console.log("Successfully placed all words!");
+  }
+  
+  // Fill remaining cells with random letters
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      if (gridData[i][j] === null) {
+        gridData[i][j] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+      }
+    }
+  }
+  
+  // Verify all words are in the grid
+  verifyWordsInGrid();
+}
+
+// Verify that all words are actually in the grid (only forward directions)
+function verifyWordsInGrid() {
+  const directions = [
+    [0, 1],   // horizontal right
+    [1, 0],   // vertical down
+    [1, 1],   // diagonal down-right
+    [1, -1],  // diagonal down-left
+    [-1, 1]   // diagonal up-right
+  ];
+  
+  const foundWords = new Set();
+  
+  words.forEach(word => {
+    const wordUpper = word.toUpperCase();
+    let found = false;
+    
+    // Check all positions and directions
+    for (let row = 0; row < gridSize && !found; row++) {
+      for (let col = 0; col < gridSize && !found; col++) {
+        for (const dir of directions) {
+          let matches = true;
+          for (let i = 0; i < wordUpper.length; i++) {
+            const r = row + dir[0] * i;
+            const c = col + dir[1] * i;
+            if (r < 0 || r >= gridSize || c < 0 || c >= gridSize || 
+                gridData[r][c] !== wordUpper[i]) {
+              matches = false;
+              break;
+            }
+          }
+          if (matches) {
+            found = true;
+            foundWords.add(word);
+            break;
+          }
+        }
+      }
+    }
+    
+    if (!found) {
+      console.error(`VERIFICATION FAILED: Word "${word}" is NOT in the grid!`);
+    }
+  });
+  
+  if (foundWords.size === words.length) {
+    console.log(`✓ Verification passed: All ${words.length} words are in the grid!`);
+  } else {
+    console.error(`✗ Verification failed: Only ${foundWords.size}/${words.length} words found in grid`);
+  }
+}
+
+// Create grid cells
+function createGrid() {
+  grid.style.setProperty('--grid-size', gridSize);
+  grid.style.gridTemplateColumns = `repeat(${gridSize}, minmax(24px, 32px))`;
+  grid.innerHTML = '';
+  cells = [];
+  
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.innerText = gridData[i][j];
+      cell.dataset.row = i;
+      cell.dataset.col = j;
+      
+      // Mouse events for PC
+      cell.addEventListener("mousedown", (e) => startSelection(e, cell));
+      cell.addEventListener("mouseenter", (e) => {
+        if (isSelecting) {
+          continueSelection(e, cell);
+        }
+      });
+      
+      grid.appendChild(cell);
+      cells.push(cell);
+    }
+  }
+  
+  // Global mouse events
+  document.addEventListener("mouseup", endSelection);
+  document.addEventListener("mouseleave", endSelection);
+  
+  // Touch events for mobile on grid container
+  grid.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const element = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (element && element.classList.contains("cell")) {
+      startSelection(e, element);
+    }
+  }, { passive: false });
+  
+  grid.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const element = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (element && element.classList.contains("cell")) {
+      continueSelection(e, element);
+    }
+  }, { passive: false });
+  
+  grid.addEventListener("touchend", (e) => {
+    e.preventDefault();
+    endSelection();
+  }, { passive: false });
+}
+
+// Start selection
+function startSelection(e, cell) {
+  isSelecting = true;
+  selected = [cell];
+  cell.classList.add("selected");
+  e.preventDefault();
+}
+
+// Continue selection - only forward directions allowed
+function continueSelection(e, cell) {
+  if (!isSelecting) return;
+  
+  if (selected.includes(cell)) return;
+  
+  // Check if cell is adjacent to last selected cell
+  const lastCell = selected[selected.length - 1];
+  const lastRow = parseInt(lastCell.dataset.row);
+  const lastCol = parseInt(lastCell.dataset.col);
+  const cellRow = parseInt(cell.dataset.row);
+  const cellCol = parseInt(cell.dataset.col);
+  
+  const rowDiff = cellRow - lastRow;
+  const colDiff = cellCol - lastCol;
+  
+  // Only allow forward directions: right, down, down-right, down-left, up-right
+  const validDirections = [
+    [0, 1],   // right
+    [1, 0],   // down
+    [1, 1],   // down-right
+    [1, -1],  // down-left
+    [-1, 1]   // up-right
+  ];
+  
+  // Check if the direction is valid (forward only)
+  const isValidDirection = validDirections.some(dir => dir[0] === rowDiff && dir[1] === colDiff);
+  
+  // Check if adjacent and in a valid forward direction
+  if (Math.abs(rowDiff) <= 1 && Math.abs(colDiff) <= 1 && (rowDiff !== 0 || colDiff !== 0)) {
+    if (isValidDirection) {
+      // Check if in same direction (for words longer than 2 letters)
+      if (selected.length === 1) {
+        // First two cells - direction is now established
+        cell.classList.add("selected");
+        selected.push(cell);
+      } else {
+        // Must continue in same direction
+        const firstRow = parseInt(selected[0].dataset.row);
+        const firstCol = parseInt(selected[0].dataset.col);
+        const secondRow = parseInt(selected[1].dataset.row);
+        const secondCol = parseInt(selected[1].dataset.col);
+        
+        const dirRow = secondRow - firstRow;
+        const dirCol = secondCol - firstCol;
+        
+        if (rowDiff === dirRow && colDiff === dirCol) {
+          cell.classList.add("selected");
+          selected.push(cell);
+        }
+      }
+    }
+  }
+}
+
+// End selection and check word
+function endSelection() {
+  if (!isSelecting) return;
+  isSelecting = false;
+  
+  if (selected.length > 0) {
+    const selectedText = selected.map(c => c.innerText).join("");
+    
+    let wordFound = false;
+    
+    // Check if selected word matches any word (only forward, no backward)
+    words.forEach(word => {
+      const wordUpper = word.toUpperCase();
+      if (selectedText === wordUpper && !foundWords.has(word)) {
+        wordFound = true;
+        foundWords.add(word);
+        
+        // Add found class with animation (dim the cells but keep them usable)
+        selected.forEach(c => {
+          c.classList.add("found");
+          c.style.animation = "pulse 0.5s ease";
+        });
+        
+        setTimeout(() => {
+          selected.forEach(c => {
+            c.style.animation = "";
+          });
+        }, 500);
+        
+        const wordElement = document.getElementById(word);
+        if (wordElement) {
+          wordElement.classList.add("found");
+          wordElement.style.animation = "pulse 0.5s ease";
+          setTimeout(() => {
+            wordElement.style.animation = "";
+          }, 500);
+        }
+        
+        // Check if all words found
+        if (foundWords.size === words.length) {
+          setTimeout(() => {
+            showCongratulations();
+          }, 500);
+        }
+      }
+    });
+    
+    // Clear selection after a short delay (keep found class for shared letters)
+    setTimeout(() => {
+      selected.forEach(c => {
+        c.classList.remove("selected");
+      });
+      selected = [];
+    }, wordFound ? 800 : 300);
+  }
+}
+
+// Prevent default drag behavior
+document.addEventListener("mousedown", (e) => {
+  if (e.target.classList.contains("cell")) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("dragstart", (e) => {
+  e.preventDefault();
+});
+
+// Initialize word list
+words.forEach(word => {
+  const div = document.createElement("div");
+  div.innerText = word;
+  div.id = word;
+  wordList.appendChild(div);
+});
+
+// Initialize game when it becomes visible
+function initGame() {
+  generateGrid();
+  createGrid();
+}
+</script>
+
+</body>
+</html>
+ 
