@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ritual Word Puzzle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +69,9 @@ body::after {
   z-index:1000;
   animation:fadeIn 0.8s ease-in;
   position:relative;
+  padding:20px;
+  box-sizing:border-box;
+  overflow-y:auto;
 }
 
 
@@ -412,6 +416,44 @@ h1 {
 
 /* Responsive design for mobile */
 @media (max-width: 768px) {
+  body {
+    padding:15px;
+  }
+  
+  .landing-page {
+    padding:20px;
+    justify-content:flex-start;
+    padding-top:10vh;
+  }
+  
+  .welcome-title {
+    font-size:2.2em;
+    margin-bottom:30px;
+    padding:0 15px;
+    line-height:1.2;
+  }
+  
+  .welcome-message {
+    font-size:1.1em;
+    margin-bottom:25px;
+    padding:0 20px;
+    line-height:1.5;
+  }
+  
+  .name-input {
+    max-width:280px;
+    padding:14px 20px;
+    font-size:1em;
+    margin-bottom:20px;
+  }
+  
+  .start-button {
+    padding:14px 35px;
+    font-size:1.1em;
+    max-width:280px;
+    width:100%;
+  }
+  
   .grid {
     grid-template-columns: repeat(var(--grid-size, 14), 28px);
   }
@@ -423,15 +465,44 @@ h1 {
   .game {
     padding:15px;
   }
-  .welcome-title {
-    font-size:2.5em;
-  }
-  .welcome-message {
-    font-size:1.2em;
-  }
 }
 
 @media (max-width: 480px) {
+  body {
+    padding:10px;
+  }
+  
+  .landing-page {
+    padding:15px;
+    padding-top:8vh;
+  }
+  
+  .welcome-title {
+    font-size:1.8em;
+    margin-bottom:25px;
+    padding:0 10px;
+  }
+  
+  .welcome-message {
+    font-size:1em;
+    margin-bottom:20px;
+    padding:0 15px;
+  }
+  
+  .name-input {
+    max-width:100%;
+    padding:12px 18px;
+    font-size:0.95em;
+    margin-bottom:18px;
+  }
+  
+  .start-button {
+    padding:12px 30px;
+    font-size:1em;
+    max-width:100%;
+    width:100%;
+  }
+  
   .grid {
     grid-template-columns: repeat(var(--grid-size, 14), 24px);
   }
